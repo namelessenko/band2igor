@@ -1,0 +1,11 @@
+# Fragment for a nonmagnetic scalar LDA/GGA fixed-density mesh calculation.
+# Merge with your converged calculation's settings; this is not a full INCAR.
+# Requires its CHGCAR and the same structure, POTCAR, functional and settings.
+ICHARG = 11
+ISYM = -1
+ISPIN = 1
+LSORBIT = .FALSE.
+LNONCOLLINEAR = .FALSE.
+NSW = 0
+# For d elements: use LMAXMIX=4 in BOTH the source SCF and this run.
+# For f elements: use LMAXMIX=6 in BOTH. Choose for your actual POTCAR.
