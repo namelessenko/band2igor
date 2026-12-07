@@ -41,4 +41,5 @@ def launch(source):
         return 2
     finally:
         if sys.stdin is not None and sys.stdin.isatty():
-            input("Press Enter to close.")
+            print("Press Enter to close.", end="", flush=True)
+            sys.stdin.readline()
