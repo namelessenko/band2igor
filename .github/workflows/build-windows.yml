@@ -1,4 +1,4 @@
-name: Build Windows executable
+name: Build converters
 
 on:
   workflow_dispatch:
@@ -8,20 +8,51 @@ permissions:
 
 jobs:
   build:
-    runs-on: windows-latest
+    name: Build and test ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {target: windows-x64, runner: windows-latest, arch: x64}
+          - {target: macos-arm64, runner: macos-15, arch: arm64}
+          - {target: macos-x64, runner: macos-15-intel, arch: x64}
+          - {target: linux-x64, runner: ubuntu-22.04, arch: x64}
+          - {target: linux-arm64, runner: ubuntu-22.04-arm, arch: arm64}
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          architecture: x64
+          architecture: ${{ matrix.arch }}
 
       - run: python -m pip install -r requirements.txt pyinstaller
-      - run: python -m PyInstaller --onefile --name band2igor main.py
-      - run: .\dist\band2igor.exe --help
+      - run: python -m PyInstaller --paths . --onefile --name vasp2igor run_vasp.py
+      - run: python -m PyInstaller --paths . --onefile --name fplo2igor run_fplo.py
+
+      - name: Convert the bundled examples with the packaged executables
+        shell: python
+        run: |
+          from pathlib import Path
+          import shutil
+          import subprocess
+          import sys
+
+          for source, example in [("vasp", "TiS2"), ("fplo", "Co3In2S2")]:
+              folder = Path("examples", source, example)
+              filename = source + ("2igor.exe" if sys.platform == "win32" else "2igor")
+              exe = Path(shutil.copy2(Path("dist", filename), folder))
+              subprocess.run([str(exe.resolve())], stdin=subprocess.DEVNULL, check=True)
+              for suffix in (".BND", ".BND.json"):
+                  assert (folder / (source + suffix)).stat().st_size > 0
+
+      - name: Archive Unix launchers with executable permissions
+        if: runner.os != 'Windows'
+        run: tar -czf band2igor-${{ matrix.target }}.tar.gz -C dist vasp2igor fplo2igor
 
       - uses: actions/upload-artifact@v4
         with:
-          name: band2igor-windows-x64
-          path: dist/band2igor.exe
+          name: band2igor-${{ matrix.target }}
+          if-no-files-found: error
+          path: ${{ runner.os == 'Windows' && 'dist/*.exe' || 'band2igor-*.tar.gz' }}

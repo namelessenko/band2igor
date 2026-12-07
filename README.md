@@ -2,25 +2,44 @@
 
 Convert VASP or FPLO eigenvalues on a regular k-point mesh into a Yaresko `.BND` file for Igor Pro. Each run writes one BND containing every exported band and a JSON report with the mesh, band count and plotting path. Use single-channel calculations.
 
-## Run the Windows executable
+## Run the standalone converters
 
-With the packaged executable, you can run the converter without installing Python. To try the bundled examples, put `band2igor.exe` next to the repository’s `examples` folder and open PowerShell in that directory.
+In GitHub Actions, select **Build converters → Run workflow**. When your platform’s job succeeds, download its artifact and unzip it. Both converters include Python and their dependencies.
 
-**VASP** — Convert the TiS2 mesh using its labelled plotting path.
+| Computer | Artifact |
+| --- | --- |
+| Windows, Intel or AMD 64-bit | `band2igor-windows-x64` |
+| Mac, Apple silicon | `band2igor-macos-arm64` |
+| Mac, Intel | `band2igor-macos-x64` |
+| Linux, Intel or AMD 64-bit (`x86_64`) | `band2igor-linux-x64` |
+| Linux, 64-bit ARM (`aarch64`) | `band2igor-linux-arm64` |
 
-```powershell
-$d = ".\examples\vasp\TiS2"
-.\band2igor.exe vasp "$d\vasprun.xml.gz" ".\TiS2.BND" --path "$d\KPOINTS.path"
+The Linux builds use Ubuntu 22.04. On macOS and Linux, the unzipped artifact contains a `.tar.gz` archive. Extract it to preserve executable permissions. For example, on an Apple silicon Mac, run `tar -xzf band2igor-macos-arm64.tar.gz` in the folder containing the archive.
+
+### Convert a calculation
+
+Copy the appropriate launcher into the folder containing your input files. On Windows, double-click `vasp2igor.exe` or `fplo2igor.exe`. On macOS or Linux, open a terminal in that folder and run `./vasp2igor` or `./fplo2igor`.
+
+| Converter | Files to place beside it | Output |
+| --- | --- | --- |
+| `vasp2igor` | `vasprun.xml` (or `vasprun.xml.gz`) and a labelled reciprocal line-mode `KPOINTS.path` (or `KPOINTS`) | `vasp.BND` and `vasp.BND.json` |
+| `fplo2igor` | Grid log `out`, full-grid `+band_kp` (or `+band_kp.gz`), and either the native path pair `+points` and `+band` or a labelled `KPOINTS.path` | `fplo.BND` and `fplo.BND.json` |
+
+The output files are written in the same folder. Running the converter again replaces them. To try the supplied data, copy the VASP executable into `examples/vasp/TiS2` or the FPLO executable into `examples/fplo/Co3In2S2`.
+
+For custom filenames, pass arguments directly to the launcher. For example, in a macOS or Linux terminal:
+
+```sh
+./vasp2igor vasprun.xml.gz TiS2.BND --path KPOINTS.path
+./fplo2igor --out out --band "+band_kp.gz" --points "+points" --path-band "+band" --output Co3In2S2.BND
 ```
 
-**FPLO** — Convert the Co3In2S2 mesh using the labels from `+points` and the path coordinates from `+band`.
+In Windows PowerShell:
 
 ```powershell
-$d = ".\examples\fplo\Co3In2S2"
-.\band2igor.exe fplo --out "$d\out" --band "$d\+band_kp.gz" --points "$d\+points" --path-band "$d\+band" --output ".\Co3In2S2.BND"
+.\vasp2igor.exe vasprun.xml.gz TiS2.BND --path KPOINTS.path
+.\fplo2igor.exe --out out --band "+band_kp.gz" --points "+points" --path-band "+band" --output Co3In2S2.BND
 ```
-
-Each command writes the named `.BND` file and its `.BND.json` report in the current folder. For your own calculation, replace the input paths and output filename. Use `.\band2igor.exe vasp --help` or `.\band2igor.exe fplo --help` to see all options.
 
 ## Install
 
