@@ -1,18 +1,19 @@
 """VASP conversion, following Vasp2Igor(Vasprun) and writefile()."""
-from pathlib import Path
 import math
+from pathlib import Path
+
 import numpy as np
 
 if __package__:
-    from .vasprun import Vasprun
-    from .func import ordered_mesh, RY_EV
-    from .paths import read_paths
     from .bnd import write_bnd
+    from .func import RY_EV, ordered_mesh
+    from .paths import read_paths
+    from .vasprun import Vasprun
 else:
-    from vasprun import Vasprun
-    from func import ordered_mesh, RY_EV
-    from paths import read_paths
     from bnd import write_bnd
+    from func import RY_EV, ordered_mesh
+    from paths import read_paths
+    from vasprun import Vasprun
 
 
 class Vasp2Igor(Vasprun):

@@ -1,6 +1,7 @@
 """Parse the final structure and eigenvalues from a regular-mesh vasprun.xml."""
-from pathlib import Path
 import xml.etree.ElementTree as ET
+from pathlib import Path
+
 import numpy as np
 
 if __package__:

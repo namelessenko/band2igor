@@ -2,13 +2,13 @@
 import numpy as np
 
 if __package__:
-    from .fplorun import FploRun
-    from .func import mesh_order, RY_EV
     from .bnd import write_bnd
+    from .fplorun import FploRun
+    from .func import RY_EV, mesh_order
 else:
-    from fplorun import FploRun
-    from func import mesh_order, RY_EV
     from bnd import write_bnd
+    from fplorun import FploRun
+    from func import RY_EV, mesh_order
 
 
 class Fplo2Igor(FploRun):

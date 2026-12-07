@@ -2,15 +2,16 @@
 
 Cartesian coordinates use FPLO units 2*pi/a. Energies remain in input eV.
 """
-from pathlib import Path
 import re
+from pathlib import Path
+
 import numpy as np
 
 if __package__:
-    from .func import numbers, dot, IGOR_BOHR, open_input
+    from .func import IGOR_BOHR, dot, numbers, open_input
     from .paths import read_paths
 else:
-    from func import numbers, dot, IGOR_BOHR, open_input
+    from func import IGOR_BOHR, dot, numbers, open_input
     from paths import read_paths
 
 
