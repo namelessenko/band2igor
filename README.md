@@ -2,6 +2,26 @@
 
 Convert VASP or FPLO eigenvalues on a regular k-point mesh into a Yaresko `.BND` file for Igor Pro. Each run writes one BND containing every exported band and a JSON report with the mesh, band count and plotting path. Use single-channel calculations.
 
+## Run the Windows executable
+
+With the packaged executable, you can run the converter without installing Python. To try the bundled examples, put `band2igor.exe` next to the repository’s `examples` folder and open PowerShell in that directory.
+
+**VASP** — Convert the TiS2 mesh using its labelled plotting path.
+
+```powershell
+$d = ".\examples\vasp\TiS2"
+.\band2igor.exe vasp "$d\vasprun.xml.gz" ".\TiS2.BND" --path "$d\KPOINTS.path"
+```
+
+**FPLO** — Convert the Co3In2S2 mesh using the labels from `+points` and the path coordinates from `+band`.
+
+```powershell
+$d = ".\examples\fplo\Co3In2S2"
+.\band2igor.exe fplo --out "$d\out" --band "$d\+band_kp.gz" --points "$d\+points" --path-band "$d\+band" --output ".\Co3In2S2.BND"
+```
+
+Each command writes the named `.BND` file and its `.BND.json` report in the current folder. For your own calculation, replace the input paths and output filename. Use `.\band2igor.exe vasp --help` or `.\band2igor.exe fplo --help` to see all options.
+
 ## Install
 
 Run these commands from the repository root with Python 3.9 or newer.
